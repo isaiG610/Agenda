@@ -1,16 +1,9 @@
-// src/utils/Serializer.js
-// ------------------------------------------------------------
-// Converts data between its 3 shapes:
-//   DB row (snake_case)  <->  class object (Activity/Reminder)  <->  JSON
-// Rubric: serialization + Factory pattern (createItem).
-// ------------------------------------------------------------
+// Turns database rows into objects and back again.
 
 import { Activity } from '../models/Activity.js';
 import { Reminder } from '../models/Reminder.js';
 import { ITEM_TYPES } from '../config/constants.js';
 
-// [POO] FACTORY: the caller does not need to know which class to create.
-// It passes plain data and gets back the right object.
 export function createItem(data) {
   if (data.type === ITEM_TYPES.ACTIVITY) {
     return new Activity(data.id, data.title, data.date, data.location, data.description, data.durationMinutes);
@@ -23,7 +16,6 @@ export function createItem(data) {
   throw error;
 }
 
-// MySQL row → object. snake_case columns become camelCase (minutes_before → minutesBefore).
 export function rowToItem(row) {
   return createItem({
     id: row.id,
@@ -37,7 +29,6 @@ export function rowToItem(row) {
   });
 }
 
-// Object → values for INSERT/UPDATE. Columns that do not apply stay NULL.
 export function itemToRow(item) {
   const row = {
     type: item.type,

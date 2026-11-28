@@ -1,15 +1,8 @@
-// src/events/listeners/uiListener.js
-// ------------------------------------------------------------
-// Subscriber: forwards events to every open browser tab using
-// Server-Sent Events (SSE).
-// Rubric: Event 11 (GUI render), Set data structure.
-// ------------------------------------------------------------
+// Sends events to open browser tabs over SSE.
 
 import { appEvents } from '../AppEventEmitter.js';
 import { EVENTS } from '../../config/constants.js';
 
-// [DATA STRUCTURE] Set: each connected tab (its response object) is stored
-// once, and adding/removing is simple.
 const clients = new Set();
 
 export function addClient(response) {
@@ -20,7 +13,6 @@ export function removeClient(response) {
   clients.delete(response);
 }
 
-// [EVENT 06] Cleanup: closes every open SSE connection on shutdown.
 export function closeAllClients() {
   for (const client of clients) {
     client.end();
@@ -28,7 +20,6 @@ export function closeAllClients() {
   clients.clear();
 }
 
-// SSE text format: "event: <name>\ndata: <json>\n\n".
 function broadcast(eventName, data) {
   const message = `event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`;
   for (const client of clients) {
@@ -36,7 +27,6 @@ function broadcast(eventName, data) {
   }
 }
 
-// [EVENT 11] Every event below makes the browser re-render something.
 export function registerUiListener() {
   const eventsToForward = [
     EVENTS.ITEM_CREATED,

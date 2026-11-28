@@ -1,9 +1,4 @@
-// src/models/Reminder.js
-// ------------------------------------------------------------
-// A reminder: an AgendaItem that alerts X minutes before its date.
-// Rubric: POO (inheritance, polymorphism with isDue) and
-// Event 08 (custom threshold alert).
-// ------------------------------------------------------------
+// An agenda item that alerts a few minutes before its time.
 
 import { AgendaItem } from './AgendaItem.js';
 import { ITEM_TYPES, MS_PER_MINUTE } from '../config/constants.js';
@@ -21,7 +16,6 @@ export class Reminder extends AgendaItem {
     return this.#minutesBefore;
   }
 
-  // Must be a whole number >= 0 (it comes from a form, so we convert it).
   set minutesBefore(value) {
     this.#minutesBefore = validateInteger(value, 0, 'Minutes before must be a whole number (0 or more).');
   }
@@ -34,9 +28,6 @@ export class Reminder extends AgendaItem {
     return `Reminder "${this.title}" on ${this.formattedDate} (alert ${this.#minutesBefore} min before)`;
   }
 
-  // [POO] [EVENT 08] KEY POLYMORPHISM: the timer calls item.isDue(now) on
-  // every item without asking its class. Only reminders can return true:
-  // when "now" is inside the window [date - minutesBefore, date).
   isDue(now) {
     const alertTime = this.date.getTime() - this.#minutesBefore * MS_PER_MINUTE;
     return now.getTime() >= alertTime && now.getTime() < this.date.getTime();

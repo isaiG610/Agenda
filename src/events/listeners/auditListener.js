@@ -1,9 +1,4 @@
-// src/events/listeners/auditListener.js
-// ------------------------------------------------------------
-// Subscriber: writes important events to logs/audit.log (one JSON
-// line each) and keeps the "recent activity" list for the dashboard.
-// Rubric: POE (subscribers), Queue and Stack, file persistence.
-// ------------------------------------------------------------
+// Writes events to logs/audit.log and keeps recent activity.
 
 import { fileURLToPath } from 'node:url';
 import { appEvents } from '../AppEventEmitter.js';
@@ -11,17 +6,13 @@ import { EVENTS, RECENT_ACTIVITY_LIMIT } from '../../config/constants.js';
 import { Queue, Stack } from '../../collections/DataStructures.js';
 import { appendLine } from '../../utils/FileManager.js';
 
-// Path built from THIS file's location, so it works from any folder.
+// Built from this file's location, so it works from any folder.
 const LOG_FILE = fileURLToPath(new URL('../../../logs/audit.log', import.meta.url));
 
-// [DATA STRUCTURE] Queue: lines waiting to be written, in arrival order.
 const pendingLines = new Queue();
-// [DATA STRUCTURE] Stack: last 10 actions, the newest one on top.
 const recentActivity = new Stack(RECENT_ACTIVITY_LIMIT);
-// The Promise of the loop that is writing right now, or null if idle.
 let writing = null;
 
-// Writes the queued lines ONE BY ONE, so two events never mix in the file.
 async function writeQueuedLines() {
   try {
     while (!pendingLines.isEmpty()) {
@@ -35,13 +26,11 @@ async function writeQueuedLines() {
 }
 
 function processQueue() {
-  // If a loop is already running, it will also take the new lines.
   if (writing === null) {
     writing = writeQueuedLines();
   }
 }
 
-// [EVENT 06] Used on shutdown: wait until the last lines are in the file.
 export async function flushAuditLog() {
   if (writing !== null) {
     await writing;
@@ -55,7 +44,6 @@ function recordEvent(eventName, message, data) {
   processQueue();
 }
 
-// [POE] Named handler functions (style 1).
 function handleItemCreated(item) {
   recordEvent(EVENTS.ITEM_CREATED, `Created ${item.type} "${item.title}"`, item);
 }
@@ -68,7 +56,6 @@ function handleItemDeleted(item) {
   recordEvent(EVENTS.ITEM_DELETED, `Deleted ${item.type} "${item.title}"`, item);
 }
 
-// Used by GET /api/activity.
 export function getRecentActivity() {
   return recentActivity.toArray();
 }
@@ -78,7 +65,6 @@ export function registerAuditListener() {
   appEvents.on(EVENTS.ITEM_UPDATED, handleItemUpdated);
   appEvents.on(EVENTS.ITEM_DELETED, handleItemDeleted);
 
-  // [POE] Anonymous arrow handlers (style 2).
   appEvents.on(EVENTS.SERVER_READY, (info) => {
     recordEvent(EVENTS.SERVER_READY, `Server ready on port ${info.port}`, info);
   });
@@ -94,5 +80,5 @@ export function registerAuditListener() {
   appEvents.on(EVENTS.FILE_CHANGED, (info) => {
     recordEvent(EVENTS.FILE_CHANGED, `Schema file changed: ${info.file}`, info);
   });
-  // TIMER_TICK is NOT logged on purpose: one line every 10 s would flood the file.
+  // Timer ticks are not logged: one every 10 seconds would flood the file.
 }

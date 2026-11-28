@@ -45,7 +45,7 @@ If the form is saved with an empty title, a clear error message appears and the 
 
 ```
 Agenda/
-├── database/schema.sql          # database, table and sample rows (4 of them today)
+├── database/schema.sql          # database and table (starts empty)
 ├── logs/                        # audit.log is written here
 ├── public/                      # the dashboard (HTML, CSS, JS, fonts)
 │   ├── index.html
@@ -209,7 +209,7 @@ Events with **multiple handlers**: `ITEM_CREATED` → audit + ui; `REMINDER_DUE`
    ```bash
    cp .env.example .env
    ```
-5. Create the database, the table and the sample data (this also **resets** the table; run it again to restore the sample items, with some dated today):
+5. Create the database and the table (this also **resets** the table, so it deletes everything in it):
    ```bash
    mysql -u root -p < database/schema.sql
    ```

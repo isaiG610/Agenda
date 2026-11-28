@@ -1,10 +1,4 @@
-// src/server.js
-// ------------------------------------------------------------
-// Entry point: Express REST API, SSE endpoint, startup, shutdown
-// and global error handling.
-// Rubric: API + persistence, Event 02 (system load), Event 06
-// (cleanup), Event 09 (unhandled exceptions), error handling.
-// ------------------------------------------------------------
+// Entry point: the API, the live updates, startup and shutdown.
 
 import express from 'express';
 import { fileURLToPath } from 'node:url';
@@ -27,12 +21,11 @@ let server = null;
 app.use(express.json());
 app.use(express.static(PUBLIC_FOLDER));
 
-// ---------- REST API ----------
-// Every route: try { ... } catch (error) { next(error); } → error middleware.
+// REST API
 
 app.get('/api/items', (req, res, next) => {
   try {
-    res.json(agendaService.getAll()); // res.json calls toJSON() on each item
+    res.json(agendaService.getAll());
   } catch (error) {
     next(error);
   }
@@ -89,7 +82,6 @@ app.get('/api/activity', (req, res, next) => {
   }
 });
 
-// [EVENT 11] SSE: the connection stays open and uiListener writes events into it.
 app.get('/api/events', (req, res) => {
   res.set({
     'Content-Type': 'text/event-stream',
@@ -97,19 +89,18 @@ app.get('/api/events', (req, res) => {
     Connection: 'keep-alive',
   });
   res.flushHeaders();
-  res.write(': connected\n\n'); // an SSE comment, ignored by the browser
+  res.write(': connected\n\n');
   addClient(res);
-  req.on('close', () => removeClient(res)); // the tab was closed
+  req.on('close', () => removeClient(res));
 });
 
-// ---------- Global error middleware (4 parameters = error handler) ----------
+// Global error middleware
 app.use((error, req, res, next) => {
   const status = error.status || 500;
   appEvents.emit(EVENTS.APP_ERROR, { message: error.message, status, route: req.originalUrl });
   res.status(status).json({ error: error.message });
 });
 
-// [EVENT 09] Last safety net: log the error and keep the server running.
 process.on('uncaughtException', (error) => {
   console.error(`[uncaughtException] ${error.message}`);
   appEvents.emit(EVENTS.APP_ERROR, { message: error.message, source: 'uncaughtException' });
@@ -121,7 +112,6 @@ process.on('unhandledRejection', (reason) => {
   appEvents.emit(EVENTS.APP_ERROR, { message, source: 'unhandledRejection' });
 });
 
-// [EVENT 02] System load: everything starts in order.
 async function startServer() {
   try {
     const connected = await testConnection();
@@ -131,7 +121,6 @@ async function startServer() {
     }
     const total = await agendaService.loadAll();
     console.log(`Loaded ${total} items from MySQL.`);
-    // The audit listener goes first so recent activity is ready before the browser asks for it.
     registerAuditListener();
     registerAlertListener();
     registerUiListener();
@@ -151,7 +140,6 @@ async function startServer() {
   }
 }
 
-// [EVENT 06] Destroy / Cleanup when the user presses Ctrl+C.
 async function shutdown() {
   console.log('\nShutting down...');
   appEvents.emit(EVENTS.APP_SHUTDOWN, { reason: 'SIGINT' });

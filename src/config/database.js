@@ -1,11 +1,6 @@
-// src/config/database.js
-// ------------------------------------------------------------
-// MySQL connection pool (mysql2/promise) configured from .env.
-// Rubric: persistence. A pool reuses connections instead of
-// opening a new one for every query.
-// ------------------------------------------------------------
+// MySQL connection pool, set up from the .env file.
 
-import 'dotenv/config'; // loads .env into process.env
+import 'dotenv/config';
 import mysql from 'mysql2/promise';
 
 export const pool = mysql.createPool({
@@ -18,7 +13,6 @@ export const pool = mysql.createPool({
   connectionLimit: 10,
 });
 
-// Returns true if MySQL answers, false otherwise (never throws).
 export async function testConnection() {
   try {
     await pool.query('SELECT 1');
@@ -29,7 +23,6 @@ export async function testConnection() {
   }
 }
 
-// [EVENT 06] Cleanup: closes every connection when the app shuts down.
 export async function closePool() {
   try {
     await pool.end();

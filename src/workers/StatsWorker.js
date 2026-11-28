@@ -1,9 +1,4 @@
-// src/workers/StatsWorker.js
-// ------------------------------------------------------------
-// Runs in a SEPARATE thread (worker_threads). Receives the items as
-// plain JSON and sends back the statistics for the chart and counters.
-// Rubric: Event 12 (worker message).
-// ------------------------------------------------------------
+// Counts the stats in a separate thread.
 
 import { parentPort, workerData } from 'node:worker_threads';
 import { ITEM_TYPES } from '../config/constants.js';
@@ -32,7 +27,6 @@ function countOnDay(items, day) {
   return count;
 }
 
-// Today + the next 6 days, e.g. [{ label: 'Mon 24', count: 2 }, ...].
 function buildNextDays(items) {
   const today = new Date();
   const nextDays = [];
@@ -44,7 +38,6 @@ function buildNextDays(items) {
   return nextDays;
 }
 
-// [EVENT 12] postMessage sends the result back to the main thread.
 parentPort.postMessage({
   activities: countByType(workerData, ITEM_TYPES.ACTIVITY),
   reminders: countByType(workerData, ITEM_TYPES.REMINDER),

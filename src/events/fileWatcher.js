@@ -1,24 +1,18 @@
-// src/events/fileWatcher.js
-// ------------------------------------------------------------
-// [EVENT 07] File Watcher: watches database/schema.sql with fs.watch
-// and emits FILE_CHANGED when the file is saved.
-// It watches ONLY the schema file, never logs/audit.log, so the
-// audit listener writing the event cannot trigger the watcher again.
-// Rubric: POE (event catalog 07), fs.watch.
-// ------------------------------------------------------------
+// Watches database/schema.sql and says when it changes.
 
 import { watch } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { appEvents } from './AppEventEmitter.js';
 import { EVENTS } from '../config/constants.js';
 
-// Path built from THIS file's location, so it works from any folder.
+// Built from this file's location, so it works from any folder.
 const SCHEMA_FILE = fileURLToPath(new URL('../../database/schema.sql', import.meta.url));
 
 let watcher = null;
-// Editors often save a file twice in a row; ignore repeats within 500 ms.
+// Editors often save twice in a row, so repeats within 500 ms are ignored.
 let lastEventAt = 0;
 
+// Only the schema file is watched, never the audit log, or logging would trigger the watcher again.
 export function startFileWatcher() {
   if (watcher !== null) {
     return;
@@ -37,7 +31,7 @@ export function startFileWatcher() {
       console.error(`[file watcher] ${error.message}`);
     });
   } catch (error) {
-    // A missing schema file must not stop the server from starting.
+    // A missing schema file must not stop the server.
     console.error(`[file watcher] Could not watch database/schema.sql: ${error.message}`);
     watcher = null;
   }
