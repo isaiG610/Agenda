@@ -6,6 +6,7 @@
 // ------------------------------------------------------------
 
 import { toLocalDateString } from '../utils/dateUtils.js';
+import { validateText } from '../utils/validation.js';
 
 export class AgendaItem {
   // [POO] PRIVATE fields: nothing outside this class can touch them.
@@ -38,13 +39,7 @@ export class AgendaItem {
 
   // SETTER: validates before saving. Invalid data → throw an error.
   set title(value) {
-    if (typeof value !== 'string' || value.trim() === '') {
-      throw new Error('The title cannot be empty.');
-    }
-    if (value.trim().length > 100) {
-      throw new Error('The title must be 100 characters or less.');
-    }
-    this.#title = value.trim();
+    this.#title = validateText(value, 'The title cannot be empty.', 'The title must be 100 characters or less.');
   }
 
   get date() {

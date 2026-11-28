@@ -7,6 +7,7 @@
 
 import { parentPort, workerData } from 'node:worker_threads';
 import { ITEM_TYPES } from '../config/constants.js';
+import { isSameDay } from '../utils/dateUtils.js';
 
 const DAYS_TO_SHOW = 7;
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -24,7 +25,7 @@ function countByType(items, type) {
 function countOnDay(items, day) {
   let count = 0;
   for (const item of items) {
-    if (new Date(item.date).toDateString() === day.toDateString()) {
+    if (isSameDay(new Date(item.date), day)) {
       count++;
     }
   }

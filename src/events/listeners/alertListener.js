@@ -5,9 +5,7 @@
 // ------------------------------------------------------------
 
 import { appEvents } from '../AppEventEmitter.js';
-import { EVENTS } from '../../config/constants.js';
-
-const MS_PER_MINUTE = 60000;
+import { EVENTS, MS_PER_MINUTE } from '../../config/constants.js';
 
 export function registerAlertListener() {
   // [EVENT 08] The threshold was crossed: time left <= minutesBefore.

@@ -11,6 +11,11 @@ function pad(number) {
   return String(number).padStart(2, '0');
 }
 
+// True when two dates fall on the same calendar day (local time).
+export function isSameDay(first, second) {
+  return first.toDateString() === second.toDateString();
+}
+
 // Date → local 'YYYY-MM-DDTHH:mm' (the format of <input type="datetime-local">).
 // We do NOT use toISOString() because it converts to UTC and the hour would shift.
 export function toLocalDateString(date) {

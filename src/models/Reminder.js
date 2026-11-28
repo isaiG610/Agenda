@@ -6,9 +6,8 @@
 // ------------------------------------------------------------
 
 import { AgendaItem } from './AgendaItem.js';
-import { ITEM_TYPES } from '../config/constants.js';
-
-const MS_PER_MINUTE = 60000;
+import { ITEM_TYPES, MS_PER_MINUTE } from '../config/constants.js';
+import { validateInteger } from '../utils/validation.js';
 
 export class Reminder extends AgendaItem {
   #minutesBefore;
@@ -24,11 +23,7 @@ export class Reminder extends AgendaItem {
 
   // Must be a whole number >= 0 (it comes from a form, so we convert it).
   set minutesBefore(value) {
-    const minutes = Number(value);
-    if (!Number.isInteger(minutes) || minutes < 0) {
-      throw new Error('Minutes before must be a whole number (0 or more).');
-    }
-    this.#minutesBefore = minutes;
+    this.#minutesBefore = validateInteger(value, 0, 'Minutes before must be a whole number (0 or more).');
   }
 
   get type() {

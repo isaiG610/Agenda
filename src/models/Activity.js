@@ -5,9 +5,8 @@
 // ------------------------------------------------------------
 
 import { AgendaItem } from './AgendaItem.js';
-import { ITEM_TYPES } from '../config/constants.js';
-
-const MS_PER_MINUTE = 60000;
+import { ITEM_TYPES, MS_PER_MINUTE } from '../config/constants.js';
+import { validateText, validateInteger } from '../utils/validation.js';
 
 export class Activity extends AgendaItem {
   #location;
@@ -25,13 +24,7 @@ export class Activity extends AgendaItem {
   }
 
   set location(value) {
-    if (typeof value !== 'string' || value.trim() === '') {
-      throw new Error('The location cannot be empty for an activity.');
-    }
-    if (value.trim().length > 100) {
-      throw new Error('The location must be 100 characters or less.');
-    }
-    this.#location = value.trim();
+    this.#location = validateText(value, 'The location cannot be empty for an activity.', 'The location must be 100 characters or less.');
   }
 
   get durationMinutes() {
@@ -40,11 +33,7 @@ export class Activity extends AgendaItem {
 
   // Must be a whole number greater than 0 (it comes from a form, so we convert it).
   set durationMinutes(value) {
-    const minutes = Number(value);
-    if (!Number.isInteger(minutes) || minutes <= 0) {
-      throw new Error('Duration must be a whole number of minutes (more than 0).');
-    }
-    this.#durationMinutes = minutes;
+    this.#durationMinutes = validateInteger(value, 1, 'Duration must be a whole number of minutes (more than 0).');
   }
 
   // [POO] Override of the abstract getter.

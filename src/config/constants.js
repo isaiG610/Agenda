@@ -24,3 +24,4 @@ export const ITEM_TYPES = Object.freeze({ ACTIVITY: 'activity', REMINDER: 'remin
 
 export const TIMER_INTERVAL_MS = 10000; // short on purpose so the live demo is visible
 export const RECENT_ACTIVITY_LIMIT = 10;
+export const MS_PER_MINUTE = 60000;

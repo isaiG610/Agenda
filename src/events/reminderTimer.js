@@ -8,10 +8,9 @@
 // ------------------------------------------------------------
 
 import { appEvents } from './AppEventEmitter.js';
-import { EVENTS, TIMER_INTERVAL_MS } from '../config/constants.js';
+import { EVENTS, TIMER_INTERVAL_MS, MS_PER_MINUTE } from '../config/constants.js';
+import { isSameDay } from '../utils/dateUtils.js';
 import { agendaService } from '../services/AgendaService.js';
-
-const MS_PER_MINUTE = 60000;
 
 // [DATA STRUCTURE] Set of reminder ids that already alerted.
 // A Set ignores duplicates, so each reminder alerts only ONCE.
@@ -25,7 +24,7 @@ export function createReading(items, now) {
   let remindersDue = 0;
   let nextItem = null;
   for (const item of items) {
-    if (item.date.toDateString() === now.toDateString()) {
+    if (isSameDay(item.date, now)) {
       itemsToday++;
     }
     if (item.isDue(now)) {
