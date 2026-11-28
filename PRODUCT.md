@@ -1,7 +1,5 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
-
 ## Platform
 
 web
@@ -42,8 +40,7 @@ The interface works as an event monitor: it makes the event flow behind each upd
 - Internet is available in the classroom, but the app **must still work fully offline**.
   Nothing it needs at runtime may come from the network (no web fonts, CDNs or remote assets).
 - Run locally with `npm run dev` at http://localhost:3000, against a local MySQL/MariaDB.
-- The demo follows the "Live demo script" in `README.md` and the checklist in section 12 of
-  `CLAUDE.md`, which includes a server restart, two tabs open at once, a reminder
+- The demo includes a server restart, two tabs open at once, a reminder
   alert, invalid input, MySQL turned off, and Ctrl+C shutdown.
 - Individual defense: Bryan presents Event 01 (Timer / readings in the week view), Isai presents Event 10
   (CRUD Data Change). Those two flows must be easy to point at on screen.
@@ -66,8 +63,8 @@ The interface works as an event monitor: it makes the event flow behind each upd
   and browser-module JavaScript. **No other libraries**: no CSS framework, UI framework,
   chart library, icon library or bundler.
 - Simplicity beats cleverness. Code must be readable by 3rd-semester JavaScript beginners
-  who will defend it live. Style rules and file-size targets are in `CLAUDE.md` section 4.
-- No features beyond those listed in `CLAUDE.md`.
+  who will defend it live.
+- No features beyond those listed in this document.
 - All UI copy, code and comments are in **English**.
 - Form validation is intentionally done by the server models (no HTML `required`), so the
   "empty title → clear error message" demo step shows the server-side error.

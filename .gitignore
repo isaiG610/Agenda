@@ -6,5 +6,3 @@ npm-debug.log*
 *.log
 logs/*.log
 .DS_Store
-.gemini/
-.impeccable/config.local.json
