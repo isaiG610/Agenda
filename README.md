@@ -1,50 +1,31 @@
 # Agenda
 
-An interactive, event-driven web agenda to schedule everyday activities (classes, practice, dinner…) and reminders, built with Node.js following Event-Oriented Programming (POE IH050).
-
-## Team
-
-- Gonzalez Nunez Isai
-- Zuniga De Leon Bryan
-
-Course: *Programación Orientada a Eventos* (IH050), 3rd semester, Computer Science, Universidad de Guadalajara (CUT).
+Agenda is an event-driven web app for scheduling everyday activities and reminders. It shows a live week dashboard, stores everything in MySQL, and updates every open browser tab in real time, without page reloads.
 
 ## Features
 
 - Create, view, edit and delete two kinds of items:
-  - **Activity**: title, date/time, duration (minutes), location, description.
-  - **Reminder**: title, date/time, minutes before, description. It fires a real-time alert when `now >= date - minutesBefore`.
-- Live dashboard (no page reloads). The main panel is a **week view** drawn on a canvas: one row per day (Mon to Sun), activities as bars with their title, reminders as diamonds, today's row highlighted with a red "Now" line. The hour axis fits the visible week, and **‹ Prev / Today / Next ›** (or the ← → keys) move between weeks. Hovering a bar or diamond shows a tooltip with all the details, including the description (several lines become a bulleted list). Below it: the items table, a canvas bar chart (items per day, next 7 days) with counters, and the recent activity. Pop-up alerts for reminders.
+  - **Activity**: title, date and time, duration (minutes), location, description.
+  - **Reminder**: title, date and time, minutes before, description. It fires a real-time alert when `now >= date - minutesBefore`.
+- Live dashboard. The main panel is a **week view** drawn on a canvas: one row per day (Monday to Sunday), activities as bars with their title, reminders as diamonds, and today's row highlighted with a red "Now" line. The hour axis fits the visible week, and **‹ Prev / Today / Next ›** (or the `←` `→` keys) move between weeks. Hovering a bar or diamond shows a tooltip with all the details, including the description (several lines become a bulleted list). Below it: the items table, a canvas bar chart (items per day, next 7 days) with counters, and recent activity. Pop-up alerts for reminders.
 - The form opens in a modal dialog ("+ New item" button, or "Edit" in the table).
-- Times without seconds (`10:41 PM`) and durations as `HH:MM hrs` (`02:00 hrs`) on the whole page.
-- Server timer that generates a **reading** every 10 seconds; each reading moves the "Now" line and updates the "Next" line.
-- Data stored in MySQL; every action written to `logs/audit.log`.
+- Times without seconds (`10:41 PM`) and durations as `HH:MM hrs` (`02:00 hrs`) throughout the page.
+- A server timer generates a **reading** every 10 seconds; each reading moves the "Now" line and updates the "Next" line.
+- Data is stored in MySQL; every action is also written to `logs/audit.log`.
 - Works in several browser tabs at the same time (Server-Sent Events).
 - Keyboard shortcuts: `Ctrl/Cmd + S` saves the open dialog, `Esc` closes it, `←` / `→` change the week (when the dialog is closed).
 
-## Live demo script
+## Using the app
 
-What the teacher asked to see, and where it appears on screen:
+1. Start the server and open http://localhost:3000. The console prints `Server ready at http://localhost:3000`.
+2. Click **+ New item** to create an activity or a reminder. The form opens in a dialog; save with `Ctrl/Cmd + S` or the Save button. New items appear in the table **and** in the week view, and the dialog closes by itself.
+3. Edit an item with **Edit** (the same dialog, pre-filled) or delete it with **Delete**.
+4. Move between weeks with the **‹ Prev / Today / Next ›** buttons or the `←` `→` keys. The title changes to "Week of …", the hour axis adapts to that week, and today's row is only highlighted in the current week.
+5. Hover a bar or diamond in the week view for a multi-line tooltip (title, type, day and time with duration, location or alert, and the description as a bulleted list), hover the 7-day chart for its tooltip, and hover a table row to see its details.
+6. To test a reminder alert, create a reminder 3 minutes ahead with "Alert minutes before" set to 5. Within about 10 seconds a pop-up appears (only once) and the server console prints `[ALERT] ...`.
+7. Stop the server with `Ctrl + C` for a clean shutdown. Items are still there after a restart because they live in MySQL.
 
-| Teacher asks for | How the Agenda shows it |
-|---|---|
-| Dashboard web / GUI running | `npm run dev` → http://localhost:3000 with the full dashboard |
-| Generation of readings ("lecturas") | Every 10 s the server timer (Event 01) builds a **reading** and emits `TIMER_TICK`. In the week view (main panel) the red "Now" line moves on today's row and the line under it changes: `Next: <title> in <HH:MM> hrs · Updated <h:mm AM/PM> by the server timer (Event 01)`. |
-| CRUD persistence | Create with "+ New item", edit with "Edit" (same dialog), delete from the table; data is in MySQL and survives a server restart. |
-| Tables / charts rendering | The week view, the items table, the 7-day chart and the counters re-render automatically after every CRUD event and every reading. |
-
-Follow these steps in order during the presentation:
-
-1. **Dashboard running** – run `npm run dev` and open http://localhost:3000. The console prints `Server ready at http://localhost:3000` and `logs/audit.log` gets a `server:ready` line.
-2. **Generation of readings** – wait 10 seconds without touching anything: under the week view the "Updated" time changes, the "Next" line recalculates the time left (`HH:MM hrs`) and the red "Now" line on today's row moves to the server time. Activities are bars with their title (start → end), reminders are diamonds with their title.
-3. **CRUD persistence**
-   - Click **+ New item**: the form opens in a dialog. Create an activity for later today (with a duration) and save with `Ctrl/Cmd + S`; create a reminder too. Both appear in the table **and** in the week view, and the dialog closes by itself.
-   - Edit one item (**Edit** opens the same dialog with its data) and delete another (**Delete**).
-   - Stop the server with `Ctrl + C` (clean shutdown messages) and start it again: all items are still there because they live in MySQL.
-4. **Tables / charts rendering** – open a second tab: after each create/edit/delete, both tabs re-render the week view, the table, the 7-day chart, the counters and the recent activity automatically.
-5. **Threshold alert** – create a reminder 3 minutes ahead with "Alert minutes before" = 5. Within ~10 s a pop-up appears (only once) and the server console prints `[ALERT] ...`.
-6. **Errors** – save with an empty title: a clear red message appears and the server keeps running.
-7. **GUI events** – press `→` and `←` (or the **‹ Prev / Today / Next ›** buttons) to move between weeks: the title changes to "Week of …", the hour axis adapts to that week and today's row is only highlighted in the current week. Hover a bar or diamond in the week view (multi-line tooltip: title, type, day and time with duration, location or alert, and the description as a bulleted list), hover the 7-day chart (tooltip), hover a table row (details bar), click inside the form of the dialog (blue highlight), press `Esc` (closes the dialog and clears the form).
+If the form is saved with an empty title, a clear error message appears and the server keeps running.
 
 ## Tech stack
 
@@ -152,20 +133,20 @@ classDiagram
   AgendaService --> Serializer : uses
 ```
 
-## Rubric mapping
+## How it works
 
-| Rubric criterion | Where it is covered |
+| Area | Where it is implemented |
 |---|---|
-| Object-oriented programming (POO) | `src/models/AgendaItem.js`, `Activity.js`, `Reminder.js` (polymorphic `isDue()` and `getEndDate()`), `src/utils/Serializer.js` (factory) |
-| Event architecture (POE) | `src/events/AppEventEmitter.js`, `src/events/reminderTimer.js`, `src/events/listeners/*`, `src/config/constants.js` |
+| Object-oriented design | `src/models/AgendaItem.js`, `Activity.js`, `Reminder.js` (polymorphic `isDue()` and `getEndDate()`), `src/utils/Serializer.js` (factory) |
+| Event system | `src/events/AppEventEmitter.js`, `src/events/reminderTimer.js`, `src/events/listeners/*`, `src/config/constants.js` |
 | Persistence (MySQL + files) | `database/schema.sql`, `src/config/database.js`, `src/services/AgendaService.js`, `src/utils/FileManager.js` |
 | Data structures (Map, Set, Queue, Stack) | `src/collections/DataStructures.js`, `AgendaService.js` (Map), `reminderTimer.js` and `uiListener.js` (Set), `auditListener.js` (Queue, Stack) |
 | Error handling | `src/server.js` (try/catch in routes, error middleware, `uncaughtException`, `unhandledRejection`) |
-| GUI / frontend | `public/index.html`, `public/css/styles.css`, `public/js/app.js`, `public/js/chart.js`, `public/js/timeline.js`, `public/js/format.js` |
+| Frontend | `public/index.html`, `public/css/styles.css`, `public/js/app.js`, `public/js/chart.js`, `public/js/timeline.js`, `public/js/format.js` |
 
-## Event catalog
+## Events
 
-| # | Event | Where |
+| ID | Event | Where |
 |---|---|---|
 | 01 | Timer / Polling | `reminderTimer.js` `setInterval` → `TIMER_TICK` (reading: moves the "Now" line and updates "Next" in the week view) + `REMINDER_DUE` |
 | 02 | System Load | `server.js` `startServer()` → `SERVER_READY`; browser `DOMContentLoaded` |
@@ -182,29 +163,28 @@ classDiagram
 
 Events with **multiple handlers**: `ITEM_CREATED` → audit + ui; `REMINDER_DUE` → alert + audit + ui.
 
-## Individual events
+**Timer / Polling:** `src/events/reminderTimer.js`. A `setInterval` runs every 10 s. Each tick builds a *reading* with `createReading(items, now)` and emits `TIMER_TICK`; then it calls `item.isDue(now)` on every item (polymorphism) and emits `REMINDER_DUE` once per reminder, using a `Set` of already-notified ids. In the browser, `renderReading()` in `app.js` receives each reading and redraws the week view (`drawTimeline(canvas, items, now)` in `timeline.js`) with the server time, so the "Now" line on today's row moves by itself.
 
-- **Bryan – Event 01 (Timer / Polling)**: `src/events/reminderTimer.js`. A `setInterval` runs every 10 s. Each tick builds a *reading* with `createReading(items, now)` and emits `TIMER_TICK`; then it calls `item.isDue(now)` on every item (polymorphism) and emits `REMINDER_DUE` once per reminder, using a `Set` of already-notified ids. In the browser, `renderReading()` in `app.js` receives each reading and redraws the week view (`drawTimeline(canvas, items, now)` in `timeline.js`) with the server time, so the "Now" line on today's row moves by itself.
-- **Isai – Event 10 (CRUD Data Change)**: `src/services/AgendaService.js`. `create`, `update` and `remove` first write to MySQL, then update the `Map` cache and only then emit `ITEM_CREATED`, `ITEM_UPDATED` or `ITEM_DELETED`. The service does not know who listens: the audit log and the browser react on their own.
+**CRUD Data Change:** `src/services/AgendaService.js`. `create`, `update` and `remove` first write to MySQL, then update the `Map` cache and only then emit `ITEM_CREATED`, `ITEM_UPDATED` or `ITEM_DELETED`. The service does not know who listens: the audit log and the browser react on their own.
 
 ## Design decisions
 
-| Decision | Alternatives considered | Why we chose it |
+| Decision | Alternatives considered | Why this one |
 |---|---|---|
-| Express + vanilla JS | NestJS, React | Fewer layers to learn; every line is ours and we can explain it. |
-| ES Modules | CommonJS (`require`) | Required by the rubric and the modern standard. |
+| Express + vanilla JS | NestJS, React | Fewer layers; the whole stack is plain Node.js and browser JavaScript. |
+| ES Modules | CommonJS (`require`) | The modern standard for Node.js. |
 | Singleton `EventEmitter` | One emitter per module | One central bus; modules stay decoupled (publishers never import subscribers). |
 | One `agenda_items` table with a `type` column | One table per class | Simpler queries and one sorted list for the dashboard. |
-| `mysql2` with raw SQL | ORM (Sequelize, Prisma) | We see and control the SQL; `?` placeholders prevent SQL injection. |
+| `mysql2` with raw SQL | ORM (Sequelize, Prisma) | The SQL is visible and controlled; `?` placeholders prevent SQL injection. |
 | `Map` cache in the service | Query MySQL every time | Fast lookups by id; the timer does not query the database every 10 s. |
-| Server-Sent Events | WebSockets / Socket.io, polling | We only need server → browser; SSE is native in Node and the browser, no library. |
-| Hand-made canvas charts (week view and bars) | Chart.js, a calendar library | Works offline in class and shows our own mouse events. |
-| "Activity" for items that take time | "Event", or a name that only fits one kind of item | A class, a practice and a dinner are all activities. We avoid "event" because in this course an *event* is something the program reacts to. |
+| Server-Sent Events | WebSockets / Socket.io, polling | Only server → browser traffic is needed; SSE is native in Node and the browser, no library. |
+| Hand-made canvas charts (week view and bars) | Chart.js, a calendar library | Works offline with no external dependencies. |
+| "Activity" for items that take time | "Event", or a name that only fits one kind of item | A class, a practice and a dinner are all activities. "Event" is avoided as a name because in this app an *event* is something the program reacts to. |
 | Week navigation in the browser | A new API route per week | `/api/items` already sends every item, so `‹ Prev / Next ›` only redraws the canvas with another `weekOffset`. |
 | Hour axis from the visible week (`getHourRange`) | A fixed 6 AM–12 AM axis | Bars use the space better; a 6-hour minimum avoids giant bars and the current hour is always included, so "Now" is visible. |
 | HTML tooltip over the canvas | Text drawn on the canvas | HTML can wrap lines and show a list; `textContent` keeps user text safe. |
-| Two fonts: **Besley** (serif, titles) + **Atkinson Hyperlegible Next** (sans-serif, body, table and numbers) | System fonts only; Inter / Roboto; a thin elegant serif | Besley is a Clarendon-style serif: elegant with character, like an academic almanac, and its solid wedge serifs do not disappear on a projector. Atkinson Hyperlegible was made by the Braille Institute so letters are hard to confuse (I / l / 1, 0 / O): good for reading from the back of the classroom. Numbers use `tabular-nums`, so times and counters do not jump when they change. |
-| Fonts as local files in `public/fonts` | Google Fonts by URL | The demo works **without internet** and looks the same on every computer. Both fonts use the SIL Open Font License (OFL), which allows sharing them in the repo; the license files are next to the fonts. Each file is a variable font (one file for all weights). |
+| Two fonts: **Besley** (serif, titles) + **Atkinson Hyperlegible Next** (sans-serif, body, table and numbers) | System fonts only; Inter / Roboto; a thin elegant serif | Besley is a Clarendon-style serif: elegant with character, and its solid wedge serifs stay readable at small sizes. Atkinson Hyperlegible was made by the Braille Institute so letters are hard to confuse (I / l / 1, 0 / O). Numbers use `tabular-nums`, so times and counters do not jump when they change. |
+| Fonts as local files in `public/fonts` | Google Fonts by URL | The app works **without internet** and looks the same on every computer. Both fonts use the SIL Open Font License (OFL), which allows sharing them in the repo; the license files are next to the fonts. Each file is a variable font (one file for all weights). |
 | Jewel-tone palette: sapphire, emerald, coral, amber, magenta, turquoise (+ amethyst for reminders) | Neon colors; one color for everything; purple gradients | Saturated but deep colors look lively and still serious. Every activity gets a color with `PALETTE[item.id % PALETTE.length]` in `timeline.js`: one line, no database changes, and the same activity always has the same color. Text inside a bar is white on dark colors and dark on light ones (amber, turquoise); all text passes WCAG AA (4.5:1). Reminders use amethyst, a color outside the activity palette, so a diamond never looks like an activity. |
 | Deep sapphire brand band in the header | Gray header | Gives the page identity without coloring every panel; the same color frames the main panel (week view). |
 | `getEndDate()` in the models | Computing the end time in the browser | Polymorphism: `AgendaItem` returns the start date, `Activity` overrides it with start + `durationMinutes`; `toJSON()` sends `endDate` so the browser only draws. |
@@ -229,7 +209,7 @@ Events with **multiple handlers**: `ITEM_CREATED` → audit + ui; `REMINDER_DUE`
    ```bash
    cp .env.example .env
    ```
-5. Create the database, the table and the sample data (this also **resets** the table; run it again on the demo day so the sample items are "today"):
+5. Create the database, the table and the sample data (this also **resets** the table; run it again to restore the sample items, with some dated today):
    ```bash
    mysql -u root -p < database/schema.sql
    ```
@@ -240,6 +220,19 @@ Events with **multiple handlers**: `ITEM_CREATED` → audit + ui; `REMINDER_DUE`
    ```
 
 If MySQL is not reachable, the server prints `Cannot connect to MySQL. Check your .env file.` and exits.
+
+## Configuration
+
+Settings live in `.env` (see `.env.example`). `.env` is ignored by git, so passwords never reach the repository.
+
+| Variable | Default | Description |
+|---|---|---|
+| `DB_HOST` | `localhost` | MySQL host |
+| `DB_PORT` | `3306` | MySQL port |
+| `DB_USER` | `agenda_user` | MySQL user for the app |
+| `DB_PASSWORD` | — | MySQL password for that user |
+| `DB_NAME` | `agenda_db` | Database name |
+| `PORT` | `3000` | Port the web server listens on |
 
 ## API endpoints
 
@@ -259,7 +252,7 @@ Errors always return JSON: `{ "error": "message" }` with status 400 (invalid dat
 Example bodies for `POST /api/items` (`durationMinutes` is optional, default 60):
 
 ```json
-{ "type": "activity", "title": "Data Structures class", "date": "2026-11-25T15:00", "durationMinutes": 120, "location": "CUT building B", "description": "" }
+{ "type": "activity", "title": "Data Structures class", "date": "2026-11-25T15:00", "durationMinutes": 120, "location": "Room B", "description": "" }
 { "type": "reminder", "title": "Submit homework", "date": "2026-11-25T18:00", "minutesBefore": 30, "description": "Upload the PDF" }
 ```
 
@@ -277,7 +270,8 @@ Every item in the responses also has `endDate` (same format as `date`).
 | `src/models/Reminder.js` | Reminder (adds `minutesBefore`, overrides `isDue`) |
 | `src/collections/DataStructures.js` | `Queue` and `Stack` |
 | `src/events/AppEventEmitter.js` | The singleton event bus |
-| `src/events/reminderTimer.js` | Event 01: readings and reminder checks |
+| `src/events/reminderTimer.js` | Timer: readings and reminder checks |
+| `src/events/fileWatcher.js` | File watcher: emits `FILE_CHANGED` when `database/schema.sql` changes |
 | `src/events/listeners/auditListener.js` | Writes `logs/audit.log`, keeps recent activity |
 | `src/events/listeners/alertListener.js` | Console alert for due reminders |
 | `src/events/listeners/uiListener.js` | Sends events to the browser through SSE |
