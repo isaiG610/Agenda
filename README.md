@@ -193,33 +193,81 @@ Events with **multiple handlers**: `ITEM_CREATED` → audit + ui; `REMINDER_DUE`
 
 ## Installation
 
-1. Install **Node.js 20+** and **MySQL** (MariaDB also works).
-   - macOS: `brew install mysql` and `brew services start mysql`.
-   - Windows: install Node.js LTS from nodejs.org and MySQL with the MySQL Installer from dev.mysql.com (choose "Server Only" or "Developer Default"), then start the MySQL80 service from Services. In PowerShell, copy the env file with `Copy-Item .env.example .env` instead of `cp`, and run the schema with `mysql -u root -p < database/schema.sql` from Git Bash or from the MySQL Shell.
-2. Install the dependencies:
-   ```bash
-   npm install
-   ```
-3. Create a MySQL user for the app (example):
-   ```sql
-   CREATE USER 'agenda_user'@'localhost' IDENTIFIED BY 'your_password';
-   GRANT ALL PRIVILEGES ON agenda_db.* TO 'agenda_user'@'localhost';
-   ```
-4. Copy `.env.example` to `.env` and fill in your credentials:
-   ```bash
-   cp .env.example .env
-   ```
-5. Create the database and the table (this also **resets** the table, so it deletes everything in it):
-   ```bash
-   mysql -u root -p < database/schema.sql
-   ```
-6. Start the app and open http://localhost:3000:
-   ```bash
-   npm run dev     # restarts automatically when a file changes
-   npm start       # normal mode
-   ```
+Follow the steps in order. The database must be running **before** you start the app.
 
-If MySQL is not reachable, the server prints `Cannot connect to MySQL. Check your .env file.` and exits.
+### 1. Install the prerequisites
+
+- **Node.js 20 or newer** (LTS) from https://nodejs.org.
+- **MySQL or MariaDB**. Either one works:
+  - macOS: `brew install mysql`, then start it with `brew services start mysql`.
+  - Windows: install MySQL with the MySQL Installer from https://dev.mysql.com (choose "Server Only" or "Developer Default"), or install MariaDB. Then make sure the database service is running (Services app: `MySQL80` for MySQL, or the MariaDB service).
+
+### 2. Clone the project
+
+```bash
+git clone https://github.com/isaiG610/Agenda.git
+cd Agenda
+```
+
+### 3. Install the dependencies
+
+```bash
+npm install
+```
+
+### 4. Create a database user for the app
+
+Open the database command line as root (`mysql -u root -p`) and run:
+
+```sql
+CREATE USER 'agenda_user'@'localhost' IDENTIFIED BY 'your_password';
+GRANT ALL PRIVILEGES ON agenda_db.* TO 'agenda_user'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+(You can also use `root` directly in `.env`, but a dedicated user is the recommended setup.)
+
+### 5. Create your `.env` file
+
+Copy `.env.example` to `.env` and fill in your credentials:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell use `Copy-Item .env.example .env` instead of `cp`. The values to fill in are `DB_HOST` (usually `localhost`), `DB_PORT` (`3306`, the database port), `DB_USER`, `DB_PASSWORD`, `DB_NAME` (`agenda_db`) and `PORT` (`3000`, the port of the web app). See [Configuration](#configuration).
+
+### 6. Create the database and the table
+
+This creates `agenda_db` and the empty `agenda_items` table. It **resets** the table, so it deletes everything in it:
+
+```bash
+mysql -u root -p < database/schema.sql
+```
+
+On Windows, if `mysql` is not in your PATH (for example with MariaDB), use the full path in a **cmd** terminal (PowerShell does not support `<` redirection):
+
+```cmd
+"C:\Program Files\MariaDB 12.3\bin\mariadb.exe" -u root -p < database/schema.sql
+```
+
+Adjust the path to match your own installation.
+
+### 7. Start the app
+
+```bash
+npm run dev     # development mode: restarts automatically when a file changes
+npm start       # normal mode
+```
+
+Then open http://localhost:3000 in your browser.
+
+To stop the app, press `Ctrl + C` in the terminal.
+
+### Troubleshooting
+
+- `Cannot connect to MySQL. Check your .env file.` means the server could not reach the database, and it exits. Check in this order: (1) the database service is running, (2) the credentials in `.env` are correct, (3) `DB_PORT` is `3306` (the database) and not `3000` (the web app).
+- If the app starts but the dashboard is empty, the table has no rows yet: create your first item with the "+ New item" button.
 
 ## Configuration
 
@@ -285,3 +333,7 @@ Every item in the responses also has `endDate` (same format as `date`).
 | `public/js/timeline.js` | Week view (canvas, one row per day), `getHourRange()`, `getWeekDays()` and the HTML tooltip |
 | `public/js/format.js` | `formatClock()`, `formatDate()`, `formatDuration()` (`HH:MM hrs`) |
 | `public/fonts/` | Local font files (`.woff2`) and their OFL licenses |
+
+## AI assistance
+
+AI assistance was used for code corrections and for the visual frontend (dashboard layout and styling).
